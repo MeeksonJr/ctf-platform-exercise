@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/auth"
 import { getPublicChallenges, getUserSolves, getUserStats } from "@/lib/challenges"
 import { Flag, Trophy, Target, Zap } from "lucide-react"
 
+export const dynamic = 'force-dynamic'
+
 export default async function ChallengesPage() {
   const user = await getCurrentUser()
   const challenges = await getPublicChallenges()

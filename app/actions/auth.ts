@@ -49,7 +49,7 @@ export async function login(formData: FormData) {
   const token = await createToken(result.user)
   await setAuthCookie(token)
 
-  // Redirect admin to admin dashboard, users to challenges
+  // Redirect you to admin dashboard if you're admin, otherwise to challenges
   if (result.user.role === "admin") {
     redirect("/admin")
   }

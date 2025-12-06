@@ -2,6 +2,8 @@ import { Navbar } from "@/components/navbar"
 import { getLeaderboard } from "@/lib/challenges"
 import { Trophy, Medal, Award } from "lucide-react"
 
+export const dynamic = 'force-dynamic'
+
 export default async function LeaderboardPage() {
   const leaderboard = await getLeaderboard()
 

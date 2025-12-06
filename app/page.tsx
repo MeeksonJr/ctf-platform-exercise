@@ -3,6 +3,9 @@ import { Navbar } from "@/components/navbar"
 import { Button } from "@/components/ui/button"
 import { Flag, Shield, Trophy, Terminal, Code, Lock, Sparkles } from "lucide-react"
 
+// Force dynamic rendering since Navbar uses database
+export const dynamic = 'force-dynamic'
+
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950">

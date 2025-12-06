@@ -15,17 +15,17 @@ export interface JWTPayload {
   exp?: number
 }
 
-// Hash password with bcrypt
+// Hash your password with bcrypt
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 12)
 }
 
-// Verify password against hash
+// Check if your password matches the hash
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
   return bcrypt.compare(password, hash)
 }
 
-// Create JWT token
+// Create a JWT token for you
 export async function createToken(user: User): Promise<string> {
   const token = await new SignJWT({
     userId: user.id,
@@ -41,7 +41,7 @@ export async function createToken(user: User): Promise<string> {
   return token
 }
 
-// Verify JWT token
+// Verify your JWT token
 export async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
     const { payload } = await jwtVerify(token, JWT_SECRET)
@@ -51,7 +51,7 @@ export async function verifyToken(token: string): Promise<JWTPayload | null> {
   }
 }
 
-// Set auth cookie (HttpOnly, Secure)
+// Set your auth cookie (HttpOnly, Secure)
 export async function setAuthCookie(token: string): Promise<void> {
   const cookieStore = await cookies()
   cookieStore.set(COOKIE_NAME, token, {
@@ -63,13 +63,13 @@ export async function setAuthCookie(token: string): Promise<void> {
   })
 }
 
-// Remove auth cookie
+// Remove your auth cookie
 export async function removeAuthCookie(): Promise<void> {
   const cookieStore = await cookies()
   cookieStore.delete(COOKIE_NAME)
 }
 
-// Get current user from cookie
+// Get who you are from your cookie
 export async function getCurrentUser(): Promise<JWTPayload | null> {
   const cookieStore = await cookies()
   const token = cookieStore.get(COOKIE_NAME)?.value
@@ -81,25 +81,25 @@ export async function getCurrentUser(): Promise<JWTPayload | null> {
   return verifyToken(token)
 }
 
-// Check if user is admin
+// Check if you're an admin
 export async function isAdmin(): Promise<boolean> {
   const user = await getCurrentUser()
   return user?.role === "admin"
 }
 
-// Register new user
+// Register a new user
 export async function registerUser(
   email: string,
   username: string,
   password: string,
 ): Promise<{ success: boolean; error?: string; user?: User }> {
   try {
-    // Check if email or username already exists
+    // Check if this email or username is already taken
     const existing = await sql`
       SELECT id FROM public.users 
       WHERE email = ${email} OR username = ${username}
       LIMIT 1
-    `
+    ` as Array<{ id: string }>
 
     if (existing.length > 0) {
       return { success: false, error: "Email or username already exists" }
@@ -111,7 +111,7 @@ export async function registerUser(
       INSERT INTO public.users (email, username, password_hash, role)
       VALUES (${email}, ${username}, ${passwordHash}, 'user')
       RETURNING id, email, username, role, created_at, updated_at
-    `
+    ` as User[]
 
     return { success: true, user: result[0] as User }
   } catch (error) {
@@ -120,7 +120,7 @@ export async function registerUser(
   }
 }
 
-// Login user
+// Log you in
 export async function loginUser(
   email: string,
   password: string,
@@ -131,7 +131,15 @@ export async function loginUser(
       FROM public.users
       WHERE email = ${email}
       LIMIT 1
-    `
+    ` as Array<{
+      id: string
+      email: string
+      username: string
+      password_hash: string
+      role: string
+      created_at: Date
+      updated_at: Date
+    }>
 
     if (result.length === 0) {
       return { success: false, error: "Invalid credentials" }
@@ -148,6 +156,11 @@ export async function loginUser(
     return { success: true, user: userWithoutPassword as User }
   } catch (error) {
     console.error("Login error:", error)
-    return { success: false, error: "Login failed" }
+    // Log more details so you can debug
+    if (error instanceof Error) {
+      console.error("Error message:", error.message)
+      console.error("Error stack:", error.stack)
+    }
+    return { success: false, error: `Login failed: ${error instanceof Error ? error.message : "Unknown error"}` }
   }
 }
